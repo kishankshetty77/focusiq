@@ -19,7 +19,15 @@ def add_task(task_name, deadline="", estimate=0, tags=""):
 
 def list_tasks():
     tasks = load_tasks()
-    return list(enumerate(tasks, start=1))
+    items = list(enumerate(tasks, start=1))
+
+    def urgency(item):
+        t = item[1]
+        d = t.days_until_deadline()
+        return (t.done, d is None, d if d is not None else 0)
+
+    items.sort(key=urgency)
+    return items
 
 def delete_task(number):
     tasks = load_tasks()

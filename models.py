@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, date
 
 class Task:
     def __init__(self, name, deadline, estimate, tags=""):
@@ -34,7 +34,25 @@ class Task:
         task.created_at = data.get("created_at", "")
         return task
     
-    def days_until_deadline(self):
-        deadline_date = datetime.strptime(self.deadline, "%Y-%m-%d")
-        today = datetime.now()
-        return (deadline_date - today).days
+        def days_until_deadline(self):
+        if not self.deadline:
+            return None
+        try:
+            d = datetime.strptime(self.deadline, "%Y-%m-%d").date()
+        except ValueError:
+            return None
+        return (d - date.today()).days
+
+    def priority(self):
+        days = self.days_until_deadline()
+        if self.done:
+            return ("done", "Done")
+        if days is None:
+            return ("none", "No date")
+        if days < 0:
+            return ("overdue", f"Overdue by {-days}d")
+        if days == 0:
+            return ("today", "Due today")
+        if days <= 3:
+            return ("soon", f"Due in {days}d")
+        return ("ok", f"Due in {days}d")
