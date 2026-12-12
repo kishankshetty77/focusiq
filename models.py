@@ -33,8 +33,8 @@ class Task:
         task.done = data.get("done", False)
         task.created_at = data.get("created_at", "")
         return task
-    
-        def days_until_deadline(self):
+
+    def days_until_deadline(self):
         if not self.deadline:
             return None
         try:
