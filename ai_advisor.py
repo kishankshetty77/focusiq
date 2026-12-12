@@ -5,16 +5,20 @@ from storage import load_tasks
 
 load_dotenv()
 
-def get_ai_advice():
-    tasks = load_tasks()
+def get_ai_advice(energy="medium"):
+    tasks = [t for t in load_tasks() if not t.done]
     if not tasks:
-        return "No tasks found. Add some tasks first."
+        return "No open tasks. Add some tasks first."
 
     task_list = "\n".join([f"{i+1}. {t.name} (Deadline: {t.deadline}, Estimate: {t.estimate} mins, Tags: {t.tags})" 
                            for i, t in enumerate(tasks)])
 
     prompt = f"""Here are my current tasks:
 {task_list}
+
+{task_list}
+
+My energy level right now: {energy}. If low, put short or easier tasks first. If high, start with the hardest important task.
 
 Respond in this exact format, plain text only, no markdown:
 

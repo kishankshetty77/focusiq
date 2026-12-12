@@ -1,4 +1,6 @@
-from datetime import datetime, date
+from datetime import datetime, date, timedelta, timezone
+
+IST = timezone(timedelta(hours=5, minutes=30))
 
 class Task:
     def __init__(self, name, deadline, estimate, tags=""):
@@ -55,4 +57,4 @@ class Task:
             return ("today", "Due today")
         if days <= 3:
             return ("soon", f"Due in {days}d")
-        return ("ok", f"Due in {days}d")
+            return (d - datetime.now(IST).date()).days

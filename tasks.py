@@ -34,3 +34,13 @@ def delete_task(number):
     if 1 <= number <= len(tasks):
         tasks.pop(number - 1)
         save_tasks(tasks)
+
+def edit_task(number, name, deadline, estimate, tags):
+    tasks = load_tasks()
+    if 1 <= number <= len(tasks):
+        t = tasks[number - 1]
+        t.name = name
+        t.deadline = deadline
+        t.estimate = estimate
+        t.tags = tags
+        save_tasks(tasks)

@@ -2,7 +2,7 @@ import os
 from datetime import timedelta
 from flask import Flask, render_template, request, redirect, url_for
 from flask import Flask, render_template, request, redirect, url_for
-from tasks import add_task, list_tasks, delete_task
+from tasks import add_task, list_tasks, delete_task, edit_task
 from storage import load_tasks, save_tasks
 from ai_advisor import get_ai_advice
 
@@ -13,7 +13,16 @@ app.permanent_session_lifetime = timedelta(days=365)
 @app.route("/")
 def index():
     tasks = list_tasks()
-    return render_template("index.html", tasks=tasks)
+    edit_id = request.args.get("edit", type=int)
+    return render_template("index.html", tasks=tasks, edit_id=edit_id)
+
+@app.route("/edit/<int:number>", methods=["POST"])
+def edit(number):
+    name = request.form.get("task")
+    if name:
+        edit_task(number, name, request.form.get("deadline"),
+                  request.form.get("estimate"), request.form.get("tags"))
+    return redirect(url_for("index"))
 
 @app.route("/add", methods=["POST"])
 def add():
@@ -40,9 +49,12 @@ def mark_done(number):
 
 @app.route("/advise")
 def advise():
-    advice = get_ai_advice()
+    energy = request.args.get("energy", "medium")
+    if energy not in ("low", "medium", "high"):
+        energy = "medium"
+    advice = get_ai_advice(energy)
     tasks = list_tasks()
-    return render_template("index.html", tasks=tasks, advice=advice)
+    return render_template("index.html", tasks=tasks, advice=advice, energy=energy)
 
 if __name__ == "__main__":
     app.run(debug=True)
