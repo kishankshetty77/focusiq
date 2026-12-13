@@ -10,6 +10,17 @@ app = Flask(__name__)
 app.secret_key = os.getenv("SECRET_KEY", "dev-only-change-me")
 app.permanent_session_lifetime = timedelta(days=365)
 
+BOT_WORDS = ("bot", "whatsapp", "go-http-client", "facebookexternalhit", "preview")
+
+@app.after_request
+def log_usage(response):
+    ua = request.headers.get("User-Agent", "").lower()
+    if request.method != "HEAD" and not any(w in ua for w in BOT_WORDS):
+        if request.endpoint in ("index", "add", "advise", "edit", "mark_done", "delete"):
+            uid = session.get("uid", "none")[:6]
+            print(f"USAGE uid={uid} action={request.endpoint}", flush=True)
+    return response
+
 @app.route("/")
 def index():
     tasks = list_tasks()
